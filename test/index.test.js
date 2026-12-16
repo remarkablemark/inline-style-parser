@@ -34,6 +34,24 @@ describe('when compared to `css.parse`', () => {
   });
 });
 
+describe('declaration values with comment markers', () => {
+  it.each([
+    ['content: "Build /* beta */";', '"Build /* beta */"'],
+    ["content: 'Build /* beta */' /* handover */;", "'Build /* beta */'"],
+    [
+      'content: "Build \\"ready\\" /* beta */" /* handover */;',
+      '"Build \\"ready\\" /* beta */"'
+    ],
+    [
+      'background-image: url("icons/*draft*/tick.svg");',
+      'url("icons/*draft*/tick.svg")'
+    ],
+    ['--label: \\" /* handover */ "keep";', '\\"  "keep"']
+  ])('parses "%s"', (style, value) => {
+    expect(inlineStyleParser(style)[0].value).toBe(value);
+  });
+});
+
 // match snapshots
 describe('inline-style-parser', () => {
   it.each(snapshots)('%s', (_name, style) => {

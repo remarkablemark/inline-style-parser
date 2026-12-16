@@ -10,6 +10,12 @@ var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
 var COLON_REGEX = /^:\s*/;
 var VALUE_REGEX =
   /^((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/;
+var VALUE_COMMENT_REGEX = new RegExp(
+  /(\\[\s\S]|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*")/.source +
+    '|' +
+    COMMENT_REGEX.source,
+  'g'
+);
 var SEMICOLON_REGEX = /^[;\s]*/;
 
 // strings
@@ -185,6 +191,12 @@ export default function (style, options) {
     });
   }
 
+  function stripValueComments(value) {
+    return value.replace(VALUE_COMMENT_REGEX, function (match, literal) {
+      return literal || EMPTY_STRING;
+    });
+  }
+
   /**
    * Parse declaration.
    *
@@ -208,9 +220,7 @@ export default function (style, options) {
     var ret = pos({
       type: TYPE_DECLARATION,
       property: prop[0].replace(COMMENT_REGEX, EMPTY_STRING).trim(),
-      value: val
-        ? val[0].replace(COMMENT_REGEX, EMPTY_STRING).trim()
-        : EMPTY_STRING
+      value: val ? stripValueComments(val[0]).trim() : EMPTY_STRING
     });
 
     // ;
