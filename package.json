@@ -20,7 +20,7 @@
     "build:cjs": "rollup --config rollup.cjs.config.mjs --failAfterWarnings && cp index.d.ts cjs/index.d.cts",
     "build:esm": "rollup --config rollup.esm.config.mjs --failAfterWarnings && cp index.d.ts esm/index.d.mts",
     "build:umd": "rollup --config rollup.umd.config.mjs --failAfterWarnings",
-    "clean": "rm -rf cjs dist esm",
+    "clean": "rm -rf cjs coverage dist esm",
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
     "lint:package": "publint",
