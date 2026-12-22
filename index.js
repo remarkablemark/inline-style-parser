@@ -8,8 +8,15 @@ var WHITESPACE_REGEX = /^\s*/;
 // declaration
 var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
 var COLON_REGEX = /^:\s*/;
+// The closing quote in the two leading string branches is optional (`'?`,
+// `"?`) so a value that opens a quote and never closes it is consumed in a
+// single linear pass. Without it, a lone quote falls through to the `[^};]`
+// catch-all and the engine restarts a full quoted-string scan at every quote
+// position, which is O(n^2) in the value length. The captured text is
+// unchanged for well-formed values (the greedy run still stops at the first
+// unescaped quote, which `'?`/`"?` then consumes as the close).
 var VALUE_REGEX =
-  /^((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/;
+  /^((?:'(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/;
 var VALUE_COMMENT_REGEX = new RegExp(
   /(\\[\s\S]|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*")/.source +
     '|' +

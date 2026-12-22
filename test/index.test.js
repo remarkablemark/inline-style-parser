@@ -46,9 +46,29 @@ describe('declaration values with comment markers', () => {
       'background-image: url("icons/*draft*/tick.svg");',
       'url("icons/*draft*/tick.svg")'
     ],
-    ['--label: \\" /* handover */ "keep";', '\\"  "keep"']
+    // Unterminated quote: the final `"keep"` is followed by an unclosed `"`,
+    // which now extends to the declaration end. A quote that never closes is
+    // read as running to the `;`/`}` delimiter (or end of input); this is the
+    // visible trade-off of making the value regex linear (see VALUE_REGEX).
+    ['--label: \\" /* handover */ "keep";', '\\"  "keep";']
   ])('parses "%s"', (style, value) => {
     expect(inlineStyleParser(style)[0].value).toBe(value);
+  });
+});
+
+describe('does not blow up on an unterminated quoted value', () => {
+  // Regression for the quadratic VALUE_REGEX: a value that opens a quote and
+  // never closes it used to be parsed in time proportional to the square of
+  // its length (a ~256 KB value blocked the event loop for ~18 s). It must now
+  // parse in roughly linear time.
+  it.each([
+    ['single quote', 'a:' + "'\\".repeat(200000)],
+    ['double quote', 'a:' + '"\\'.repeat(200000)]
+  ])('parses a 400 KB %s value quickly', (_name, style) => {
+    const start = process.hrtime.bigint();
+    inlineStyleParser(style);
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    expect(ms).toBeLessThan(1000);
   });
 });
 
