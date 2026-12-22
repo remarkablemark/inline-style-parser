@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.11](https://github.com/remarkablemark/inline-style-parser/compare/v0.2.10...v0.2.11) (2026-12-22)
+
+### Bug Fixes
+
+- make VALUE_REGEX linear on unterminated quoted values ([0afca71](https://github.com/remarkablemark/inline-style-parser/commit/0afca71b66a6538968850cfa37af1ab78f9f8358))
+
 ## [0.2.10](https://github.com/remarkablemark/inline-style-parser/compare/v0.2.9...v0.2.10) (2026-12-16)
 
 ### Bug Fixes
