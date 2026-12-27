@@ -35,6 +35,14 @@ describe('when compared to `css.parse`', () => {
 });
 
 describe('declaration values with comment markers', () => {
+  it.each([';', '}'])('ignores "%s" inside a value comment', (delimiter) => {
+    const style = `color: red /* a ${delimiter} b */; width: 1px;`;
+    expect(removePosition(inlineStyleParser(style))).toEqual([
+      { type: 'declaration', property: 'color', value: 'red' },
+      { type: 'declaration', property: 'width', value: '1px' }
+    ]);
+  });
+
   it.each([
     ['content: "Build /* beta */";', '"Build /* beta */"'],
     ["content: 'Build /* beta */' /* handover */;", "'Build /* beta */'"],

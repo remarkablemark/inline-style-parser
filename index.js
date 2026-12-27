@@ -16,7 +16,7 @@ var COLON_REGEX = /^:\s*/;
 // unchanged for well-formed values (the greedy run still stops at the first
 // unescaped quote, which `'?`/`"?` then consumes as the close).
 var VALUE_REGEX =
-  /^((?:'(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/;
+  /^((?:'(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|\/\*(?:[^*]|\*(?!\/))*\*\/|[^};])+)/;
 var VALUE_COMMENT_REGEX = new RegExp(
   /(\\[\s\S]|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*")/.source +
     '|' +
