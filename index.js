@@ -1,6 +1,9 @@
 // http://www.w3.org/TR/CSS21/grammar.html
 // https://github.com/visionmedia/css-parse/pull/49#issuecomment-30088027
-var COMMENT_REGEX = /\/\*(?:[^*]|\*(?!\/))*\*\//g;
+// The closing `*/` is optional (and captured) so that an unterminated comment is
+// consumed in a single linear pass. If it were required, every unclosed `/*`
+// would rescan the rest of the string, which is O(n^2).
+var COMMENT_REGEX = /\/\*(?:[^*]|\*(?!\/))*(\*\/)?/g;
 
 var NEWLINE_REGEX = /\n/g;
 var WHITESPACE_REGEX = /^\s*/;
@@ -198,6 +201,13 @@ export default function (style, options) {
     });
   }
 
+  // an unterminated comment is kept as part of the property name
+  function stripPropertyComments(property) {
+    return property.replace(COMMENT_REGEX, function (match, end) {
+      return end ? EMPTY_STRING : match;
+    });
+  }
+
   function stripValueComments(value) {
     return value.replace(VALUE_COMMENT_REGEX, function (match, literal) {
       return literal || EMPTY_STRING;
@@ -226,7 +236,7 @@ export default function (style, options) {
 
     var ret = pos({
       type: TYPE_DECLARATION,
-      property: prop[0].replace(COMMENT_REGEX, EMPTY_STRING).trim(),
+      property: stripPropertyComments(prop[0]).trim(),
       value: val ? stripValueComments(val[0]).trim() : EMPTY_STRING
     });
 

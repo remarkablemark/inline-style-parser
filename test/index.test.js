@@ -72,6 +72,50 @@ describe('does not blow up on an unterminated quoted value', () => {
   });
 });
 
+describe('unterminated comments', () => {
+  // Regression for the quadratic COMMENT_REGEX and VALUE_COMMENT_REGEX: every
+  // unclosed `/*` used to rescan the rest of the string.
+  const inputs = [
+    ['value', (count) => 'a:' + '/*a'.repeat(count)],
+    ['property', (count) => 'a' + '/*a'.repeat(count) + ':b']
+  ];
+
+  /**
+   * Fastest of several runs, to filter out GC and scheduler noise.
+   *
+   * @param {string} style
+   * @return {number} - Milliseconds.
+   */
+  function measure(style) {
+    let fastest = Infinity;
+    for (let run = 0; run < 5; run++) {
+      const start = process.hrtime.bigint();
+      inlineStyleParser(style);
+      const ms = Number(process.hrtime.bigint() - start) / 1e6;
+      fastest = Math.min(fastest, ms);
+    }
+    return fastest;
+  }
+
+  it.each(inputs)('parses %s in linear time', (_name, getStyle) => {
+    const count = 2000;
+    const scale = 16;
+    measure(getStyle(count)); // warm up
+
+    const small = measure(getStyle(count));
+    const large = measure(getStyle(count * scale));
+
+    // 16x the input takes about 16x the time when linear and about 256x when
+    // quadratic, so 64x separates the two with a 4x margin on each side. The
+    // floor keeps timer noise on the small input from skewing the ratio.
+    expect(large / Math.max(small, 0.1)).toBeLessThan(scale * 4);
+  });
+
+  it('keeps an unterminated comment in the property', () => {
+    expect(inlineStyleParser('a/*b*/c/*d:e')[0].property).toBe('ac/*d');
+  });
+});
+
 // match snapshots
 describe('inline-style-parser', () => {
   it.each(snapshots)('%s', (_name, style) => {
