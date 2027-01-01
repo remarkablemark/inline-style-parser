@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.12](https://github.com/remarkablemark/inline-style-parser/compare/v0.2.11...v0.2.12) (2027-01-01)
+
+### Bug Fixes
+
+- prevent quadratic CPU in VALUE_COMMENT_REGEX on unterminated comments ([790d4ca](https://github.com/remarkablemark/inline-style-parser/commit/790d4ca54ef07284ed04cb2be992918a20d7a501))
+
 ## [0.2.11](https://github.com/remarkablemark/inline-style-parser/compare/v0.2.10...v0.2.11) (2026-12-22)
 
 ### Bug Fixes
